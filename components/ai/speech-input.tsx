@@ -67,14 +67,15 @@ export type SpeechInputProps = ComponentProps<typeof Button> & {
   onTranscriptionChange?: (text: string) => void
   onAudioRecorded?: (audioBlob: Blob) => Promise<string>
   lang?: string
+  forceMediaRecorder?: boolean
 }
 
-const detectSpeechInputMode = (): SpeechInputMode => {
+const detectSpeechInputMode = (force?: boolean): SpeechInputMode => {
   if (typeof window === "undefined") {
     return "none"
   }
 
-  if ("SpeechRecognition" in window || "webkitSpeechRecognition" in window) {
+  if (!force && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window)) {
     return "speech-recognition"
   }
 
@@ -90,6 +91,7 @@ export const SpeechInput = ({
   onTranscriptionChange,
   onAudioRecorded,
   lang = "en-US",
+  forceMediaRecorder,
   ...props
 }: SpeechInputProps) => {
   const [isListening, setIsListening] = useState(false)
@@ -101,8 +103,8 @@ export const SpeechInput = ({
   const audioChunksRef = useRef<Blob[]>([])
 
   useEffect(() => {
-    setMode(detectSpeechInputMode())
-  }, [])
+    setMode(detectSpeechInputMode(forceMediaRecorder))
+  }, [forceMediaRecorder])
 
   useEffect(() => {
     if (mode !== "speech-recognition") {
